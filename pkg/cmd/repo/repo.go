@@ -13,6 +13,7 @@ import (
 	repoForkCmd "github.com/cli/cli/v2/pkg/cmd/repo/fork"
 	gardenCmd "github.com/cli/cli/v2/pkg/cmd/repo/garden"
 	gitIgnoreCmd "github.com/cli/cli/v2/pkg/cmd/repo/gitignore"
+	healthCmd "github.com/cli/cli/v2/pkg/cmd/repo/health"
 	licenseCmd "github.com/cli/cli/v2/pkg/cmd/repo/license"
 	repoListCmd "github.com/cli/cli/v2/pkg/cmd/repo/list"
 	repoRenameCmd "github.com/cli/cli/v2/pkg/cmd/repo/rename"
@@ -20,8 +21,6 @@ import (
 	repoSyncCmd "github.com/cli/cli/v2/pkg/cmd/repo/sync"
 	repoUnarchiveCmd "github.com/cli/cli/v2/pkg/cmd/repo/unarchive"
 	repoViewCmd "github.com/cli/cli/v2/pkg/cmd/repo/view"
-        healthCmd "github.com/cli/cli/v2/pkg/cmd/repo/health"
-        healthCmd.NewCmdHealth(f, nil),
 
 	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
@@ -54,6 +53,7 @@ func NewCmdRepo(f *cmdutil.Factory) *cobra.Command {
 
 	cmdutil.AddGroup(cmd, "Targeted commands",
 		repoViewCmd.NewCmdView(f, nil),
+		healthCmd.NewCmdHealth(f, nil),
 		repoCloneCmd.NewCmdClone(f, nil),
 		repoForkCmd.NewCmdFork(f, nil),
 		repoDefaultCmd.NewCmdSetDefault(f, nil),
