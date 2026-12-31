@@ -4,30 +4,35 @@ import (
 	"testing"
 
 	"github.com/cli/cli/v2/internal/ghrepo"
+	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/cli/cli/v2/pkg/iostreams"
 )
 
-func TestNewCmdHealth(t *testing.T) {
+func TestHealthFlags(t *testing.T) {
 	ios, _, _, _ := iostreams.Test()
-	opts := &HealthOptions{
-		IO: ios,
+	var got *HealthOptions
+	cmd := NewCmdHealth(&cmdutil.Factory{IOStreams: ios}, func(opts *HealthOptions) error {
+		got = opts
+		return nil
+	})
+	cmd.SetArgs([]string{"owner/project", "--score-only"})
+	if err := cmd.Execute(); err != nil {
+		t.Fatal(err)
 	}
-	
-	// Test defaults
-	if opts.JSONOutput != false {
-		t.Error("JSONOutput should default to false")
+	if got == nil || got.RepoArg != "owner/project" || !got.ScoreOnly || got.JSONOutput {
+		t.Fatalf("unexpected options: %+v", got)
 	}
 }
 
-func TestCheckResultStruct(t *testing.T) {
-	cr := CheckResult{
-		Name:   "Test",
-		Passed: true,
-		Score:  10,
-		MaxScore: 10,
+func TestHealthGrades(t *testing.T) {
+	repo := ghrepo.New("owner", "project")
+	for score, grade := range map[int]string{100: "A", 90: "A", 89: "B", 80: "B", 70: "C", 60: "D", 59: "F", 0: "F"} {
+		got := calculateHealthReport(repo, []CheckResult{{Score: score, MaxScore: 100}})
+		if got.OverallScore != score || got.Grade != grade {
+			t.Errorf("score %d: got %d/%s, want %s", score, got.OverallScore, got.Grade, grade)
+		}
 	}
-	
-	if !cr.Passed {
-		t.Error("Expected Passed to be true")
+	if got := calculateHealthReport(repo, nil); got.OverallScore != 0 {
+		t.Errorf("empty report scored %d", got.OverallScore)
 	}
 }
